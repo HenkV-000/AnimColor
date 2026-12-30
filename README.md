@@ -15,6 +15,8 @@ AnimColor is een zelfstandige webanimatie van de color-cart werkwijze. De pagina
 
 De bediening biedt pauze, herstart en een snelheid van 0,5× tot 2×. Bij een systeemvoorkeur voor verminderde beweging start de animatie gepauzeerd.
 
+De pagina is beschikbaar in het Engels (EN), Nederlands (NL) en Italiaans (IT) via de taaldropdown. Engels is de standaardtaal. Wisselen van taal vertaalt ook bestaande monitor- en gebeurtenisteksten zonder de simulatie te herstarten.
+
 ## Lokaal bekijken
 
 Er zijn geen runtime-dependencies of een buildstap. Start vanuit de projectmap een loopback-only webserver:
@@ -39,5 +41,7 @@ De tests gebruiken de ingebouwde Node.js testrunner en controleren onder meer VL
 - `index.html`: semantische pagina-opbouw en bediening.
 - `styles.css`: responsieve vormgeving en CSS-animaties.
 - `simulation.js`: deterministisch model voor routes, taken, reserveringen en operators.
-- `app.js`: rendering en koppeling met de browser.
+- `i18n.js`: vertalingen voor Engels, Nederlands en Italiaans.
+- `app.js`: rendering, taalwissel en koppeling met de browser.
 - `tests/simulation.test.js`: automatische modeltests.
+- `tests/i18n.test.js`: dekking van vertalingen en taalneutrale gebeurtenissen.

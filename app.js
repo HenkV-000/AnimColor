@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, formatTemplate, translations } from './i18n.js';
 import {
   CART_TYPES,
   EXIT_POINT,
@@ -24,27 +25,39 @@ const elements = {
   playLabel: document.querySelector('#play-label'),
   restartButton: document.querySelector('#restart-button'),
   speedSelect: document.querySelector('#speed-select'),
+  languageSelect: document.querySelector('#language-select'),
   liveBadge: document.querySelector('#live-badge'),
   liveLabel: document.querySelector('#live-label'),
   eventList: document.querySelector('#event-list'),
   legendList: document.querySelector('#legend-list')
 };
 
-const statusLabels = {
-  waiting: 'wacht op een vrije VLM',
-  walking: 'onderweg naar de volgende VLM',
-  picking: 'pikt en plaatst het label',
-  scanning: 'scant de karpositie',
-  exiting: 'brengt de volle kar naar links'
-};
-
 let simulation = createSimulation();
+let currentLanguage = DEFAULT_LANGUAGE;
 let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let speed = 1;
 let previousFrame = performance.now();
 let lastEventSequence = -1;
 const vlmElements = new Map();
 const operatorElements = new Map();
+
+function staticText(key, values = {}) {
+  return formatTemplate(translations[currentLanguage].static[key], values);
+}
+
+function cartText(cartId) {
+  return translations[currentLanguage].carts[cartId];
+}
+
+function eventText(event) {
+  const language = translations[currentLanguage];
+  const { cartId, vlmId, count } = event.params;
+  return formatTemplate(language.events[event.messageKey], {
+    cart: language.carts[cartId]?.label ?? cartId,
+    vlm: vlmId === undefined ? '' : vlmLabel(vlmId),
+    count: count ?? ''
+  });
+}
 
 function symbolSvg(symbol) {
   const shapes = {
@@ -71,8 +84,9 @@ function buildRoute() {
 function buildLegend() {
   const items = CART_TYPES.map((cart) => {
     const item = document.createElement('li');
+    const translatedCart = cartText(cart.id);
     item.style.setProperty('--cart-color', cart.color);
-    item.innerHTML = `<span class="legend-symbol">${symbolSvg(cart.symbol)}</span><span><strong>${cart.shortLabel}</strong><small>${cart.symbolLabel}</small></span>`;
+    item.innerHTML = `<span class="legend-symbol">${symbolSvg(cart.symbol)}</span><span><strong>${translatedCart.shortLabel}</strong><small>${translatedCart.symbolLabel}</small></span>`;
     return item;
   });
   elements.legendList.replaceChildren(...items);
@@ -86,7 +100,7 @@ function buildVlms() {
     element.style.top = `${position.y}%`;
     element.setAttribute('aria-label', `VLM ${vlmLabel(vlmId)}`);
     element.innerHTML = `
-      <div class="vlm-header"><strong>VLM ${vlmLabel(vlmId)}</strong><span class="vlm-state">VRIJ</span></div>
+      <div class="vlm-header"><strong>VLM ${vlmLabel(vlmId)}</strong><span class="vlm-state">${staticText('vlmFree')}</span></div>
       <div class="vlm-cabinet" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>
       <div class="smart-monitor"><div class="monitor-content"></div></div>
       <div class="queue-badge" hidden></div>
@@ -100,34 +114,37 @@ function buildVlms() {
 function updateVlm(vlm) {
   const element = vlmElements.get(vlm.id);
   const { operator, task } = getDisplayTask(simulation, vlm.id);
-  const displayKey = operator && task ? `${operator.id}-${task.id}` : 'idle';
+  const displayKey = `${currentLanguage}-${operator && task ? `${operator.id}-${task.id}` : 'idle'}`;
   const monitor = element.querySelector('.smart-monitor');
   const content = element.querySelector('.monitor-content');
 
   if (element.dataset.displayKey !== displayKey) {
     element.dataset.displayKey = displayKey;
     if (operator && task) {
+      const translatedCart = cartText(operator.cart.id);
       monitor.style.setProperty('--monitor-color', operator.cart.color);
       content.innerHTML = `
         <div class="monitor-task">
-          <div class="monitor-cart"><span class="monitor-symbol">${symbolSvg(operator.cart.symbol)}</span><span><strong>${operator.cart.shortLabel}</strong><small>${operator.cart.symbolLabel}</small></span></div>
-          <div class="monitor-pick"><span>Qty <strong>${task.quantity}</strong></span><span>Pos <strong>${task.position}</strong></span></div>
+          <div class="monitor-cart"><span class="monitor-symbol">${symbolSvg(operator.cart.symbol)}</span><span><strong>${translatedCart.shortLabel}</strong><small>${translatedCart.symbolLabel}</small></span></div>
+          <div class="monitor-pick"><span>${staticText('monitorQty')} <strong>${task.quantity}</strong></span><span>${staticText('monitorPos')} <strong>${task.position}</strong></span></div>
         </div>
       `;
     } else {
       monitor.style.setProperty('--monitor-color', '#41556a');
-      content.innerHTML = '<div class="monitor-idle"><span></span><strong>SMART MONITOR</strong><small>geen taak</small></div>';
+      content.innerHTML = `<div class="monitor-idle"><span></span><strong>SMART MONITOR</strong><small>${staticText('monitorIdle')}</small></div>`;
     }
   }
 
   const isPicking = vlm.pickingOperatorId !== null;
+  const stateKey = isPicking ? (operator?.status === 'scanning' ? 'vlmScan' : 'vlmPick') : (operator ? 'vlmTask' : 'vlmFree');
   element.classList.toggle('has-task', Boolean(operator && task));
   element.classList.toggle('is-picking', isPicking);
   element.classList.toggle('is-scanning', isPicking && operator?.status === 'scanning');
-  element.querySelector('.vlm-state').textContent = isPicking ? (operator?.status === 'scanning' ? 'SCAN' : 'PICK') : (operator ? 'TAAK' : 'VRIJ');
+  element.setAttribute('aria-label', `VLM ${vlmLabel(vlm.id)}`);
+  element.querySelector('.vlm-state').textContent = staticText(stateKey);
   const queueBadge = element.querySelector('.queue-badge');
   queueBadge.hidden = vlm.queue.length === 0;
-  queueBadge.textContent = `${vlm.queue.length} wachtend`;
+  queueBadge.textContent = `${vlm.queue.length} ${staticText('queueWaiting')}`;
 }
 
 function createOperatorElement(operator) {
@@ -153,7 +170,11 @@ function updateOperator(operator) {
   element.style.left = `${operator.x}%`;
   element.style.top = `${operator.y}%`;
   element.dataset.status = operator.status;
-  const label = `Operator ${operator.name} · ${operator.cart.label} · ${statusLabels[operator.status]}`;
+  const label = staticText('operatorAria', {
+    name: operator.name,
+    cart: cartText(operator.cart.id).label,
+    status: translations[currentLanguage].status[operator.status]
+  });
   element.title = label;
   element.setAttribute('role', 'img');
   element.setAttribute('aria-label', label);
@@ -192,7 +213,7 @@ function renderEvents() {
     const dot = document.createElement('span');
     dot.className = 'event-dot';
     const message = document.createElement('span');
-    message.textContent = event.message;
+    message.textContent = eventText(event);
     item.append(time, dot, message);
     return item;
   });
@@ -203,18 +224,50 @@ function render() {
   elements.activeCount.textContent = simulation.operators.length;
   elements.pickCount.textContent = simulation.completedPicks;
   elements.cartCount.textContent = simulation.completedCarts;
-  elements.nextSpawn.textContent = simulation.operators.length >= TIMING.maxOperators ? `Wachtrij vol · volgende start bij ${simulation.nextSpawnAtPick} picks` : `Volgende operator bij ${simulation.nextSpawnAtPick} bevestigde picks`;
+  const nextSpawnKey = simulation.operators.length >= TIMING.maxOperators ? 'queueFullNext' : 'nextOperator';
+  elements.nextSpawn.textContent = staticText(nextSpawnKey, { count: simulation.nextSpawnAtPick });
   simulation.vlms.forEach(updateVlm);
   renderOperators();
   renderEvents();
 }
 
 function syncPlayControl() {
-  elements.playLabel.textContent = playing ? 'Pauze' : 'Start';
-  elements.playButton.setAttribute('aria-label', playing ? 'Animatie pauzeren' : 'Animatie starten');
+  elements.playLabel.textContent = staticText(playing ? 'pause' : 'start');
+  elements.playButton.setAttribute('aria-label', staticText(playing ? 'pauseAnimation' : 'startAnimation'));
   elements.playButton.classList.toggle('is-paused', !playing);
   elements.liveBadge.classList.toggle('is-paused', !playing);
-  elements.liveLabel.textContent = playing ? 'LIVE SIMULATIE' : 'SIMULATIE PAUZE';
+  elements.liveLabel.textContent = staticText(playing ? 'liveSimulation' : 'simulationPaused');
+}
+
+function applyStaticTranslations() {
+  const strings = translations[currentLanguage].static;
+  document.documentElement.lang = currentLanguage;
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    const value = strings[element.dataset.i18n];
+    if (value !== undefined) {
+      element.textContent = value;
+    }
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+    const value = strings[element.dataset.i18nAriaLabel];
+    if (value !== undefined) {
+      element.setAttribute('aria-label', value);
+    }
+  });
+  document.querySelectorAll('[data-i18n-content]').forEach((element) => {
+    const value = strings[element.dataset.i18nContent];
+    if (value !== undefined) {
+      element.setAttribute('content', value);
+    }
+  });
+}
+
+function applyLanguage() {
+  elements.languageSelect.value = currentLanguage;
+  applyStaticTranslations();
+  buildLegend();
+  syncPlayControl();
+  lastEventSequence = -1;
 }
 
 function restart() {
@@ -236,6 +289,12 @@ elements.restartButton.addEventListener('click', restart);
 elements.speedSelect.addEventListener('change', () => {
   speed = Number(elements.speedSelect.value);
 });
+elements.languageSelect.addEventListener('change', () => {
+  currentLanguage = elements.languageSelect.value;
+  previousFrame = performance.now();
+  applyLanguage();
+  render();
+});
 
 document.addEventListener('visibilitychange', () => {
   previousFrame = performance.now();
@@ -252,8 +311,7 @@ function frame(now) {
 }
 
 buildRoute();
-buildLegend();
 buildVlms();
-syncPlayControl();
+applyLanguage();
 render();
 requestAnimationFrame(frame);

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check simulation.js && node --check app.js",
+    "check": "node --check simulation.js && node --check i18n.js && node --check app.js",
     "test": "node --test tests/*.test.js"
   }
 }
