@@ -1,6 +1,6 @@
 # AnimColor
 
-AnimColor is een zelfstandige webanimatie van de color-cart werkwijze voor Pon Logistics. De pagina toont hoe operators met een unieke kleur- en symboolcombinatie picken via acht Modula VLM's en Smart Monitors.
+AnimColor is een zelfstandige webanimatie van de color-cart werkwijze. De pagina toont hoe operators met een unieke kleur- en symboolcombinatie picken via acht Modula VLM's en Smart Monitors.
 
 ## Simulatie
 
