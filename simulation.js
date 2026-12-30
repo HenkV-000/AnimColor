@@ -1,10 +1,10 @@
 export const ROUTE = Object.freeze([0, 1, 2, 3, 7, 6, 5, 4]);
 
 export const CART_TYPES = Object.freeze([
-  Object.freeze({ id: 'blue-circle', label: 'Blauwe cirkel', shortLabel: 'BLAUW', symbol: 'circle', symbolLabel: 'cirkel', color: '#38bdf8', soft: '#0c4a6e' }),
-  Object.freeze({ id: 'orange-triangle', label: 'Oranje driehoek', shortLabel: 'ORANJE', symbol: 'triangle', symbolLabel: 'driehoek', color: '#fb923c', soft: '#7c2d12' }),
-  Object.freeze({ id: 'green-square', label: 'Groen vierkant', shortLabel: 'GROEN', symbol: 'square', symbolLabel: 'vierkant', color: '#34d399', soft: '#064e3b' }),
-  Object.freeze({ id: 'purple-diamond', label: 'Pairse ruit', shortLabel: 'PAARS', symbol: 'diamond', symbolLabel: 'ruit', color: '#c084fc', soft: '#581c87' })
+  Object.freeze({ id: 'blue-circle', symbol: 'circle', color: '#38bdf8', soft: '#0c4a6e' }),
+  Object.freeze({ id: 'orange-triangle', symbol: 'triangle', color: '#fb923c', soft: '#7c2d12' }),
+  Object.freeze({ id: 'green-square', symbol: 'square', color: '#34d399', soft: '#064e3b' }),
+  Object.freeze({ id: 'purple-diamond', symbol: 'diamond', color: '#c084fc', soft: '#581c87' })
 ]);
 
 export const SERVICE_POINTS = Object.freeze([
@@ -56,12 +56,13 @@ export function vlmLabel(vlmId) {
   return String(vlmId + 1).padStart(2, '0');
 }
 
-function addEvent(state, message, type, operatorId = null, vlmId = null) {
+function addEvent(state, messageKey, params, type, operatorId = null, vlmId = null) {
   state.eventSequence += 1;
   state.events.unshift({
     id: state.eventSequence,
     time: state.time,
-    message,
+    messageKey,
+    params,
     type,
     operatorId,
     vlmId
@@ -106,7 +107,7 @@ function releaseVlm(state, vlmId) {
     }
     task.status = 'reserved';
     vlm.ownerId = operator.id;
-    addEvent(state, `${operator.cart.label} verschijnt op VLM ${vlmLabel(vlmId)}`, 'monitor', operator.id, vlmId);
+    addEvent(state, 'monitor', { cartId: operator.cart.id, vlmId }, 'monitor', operator.id, vlmId);
   }
 }
 
@@ -156,7 +157,7 @@ export function spawnOperator(state) {
   for (const task of tasks) {
     reserveTask(state, operator, task);
   }
-  addEvent(state, `${cart.label} start links · ${tasks.length} picks`, 'start', operator.id);
+  addEvent(state, 'start', { cartId: cart.id, count: tasks.length }, 'start', operator.id);
   return operator;
 }
 
@@ -215,7 +216,7 @@ function finishTask(state, operator) {
   operator.completedTasks += 1;
   operator.currentTaskIndex += 1;
   state.completedPicks += 1;
-  addEvent(state, `${operator.cart.label} scant positie · VLM ${vlmLabel(task.vlmId)} vrij`, 'confirm', operator.id, task.vlmId);
+  addEvent(state, 'confirm', { cartId: operator.cart.id, vlmId: task.vlmId }, 'confirm', operator.id, task.vlmId);
   releaseVlm(state, task.vlmId);
   operator.pickTimer = 0;
   operator.scanTimer = 0;
@@ -224,7 +225,7 @@ function finishTask(state, operator) {
     operator.status = 'waiting';
   } else {
     beginExit(operator);
-    addEvent(state, `${operator.cart.label} is klaar · volle kar naar links`, 'exit', operator.id);
+    addEvent(state, 'exit', { cartId: operator.cart.id }, 'exit', operator.id);
   }
 }
 
@@ -250,7 +251,7 @@ function updateOperator(state, operator, dt) {
       operator.status = 'picking';
       operator.pickTimer = 0;
       state.vlms[task.vlmId].pickingOperatorId = operator.id;
-      addEvent(state, `${operator.cart.label} pikt bij VLM ${vlmLabel(task.vlmId)}`, 'pick', operator.id, task.vlmId);
+      addEvent(state, 'pick', { cartId: operator.cart.id, vlmId: task.vlmId }, 'pick', operator.id, task.vlmId);
     }
     return;
   }
@@ -275,7 +276,7 @@ function updateOperator(state, operator, dt) {
   if (operator.status === 'exiting' && moveTowards(operator, TIMING.walkSpeed * dt)) {
     operator.status = 'done';
     state.completedCarts += 1;
-    addEvent(state, `${operator.cart.label} is links afgevoerd`, 'done', operator.id);
+    addEvent(state, 'done', { cartId: operator.cart.id }, 'done', operator.id);
   }
 }
 

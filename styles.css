@@ -148,7 +148,7 @@ select:focus-visible,
   letter-spacing: -0.045em;
 }
 
-.hero h1 span {
+.hero h1 .hero-title-secondary {
   color: #91a7bc;
   font-weight: 450;
 }
@@ -363,7 +363,8 @@ select:focus-visible,
   background: rgba(255, 255, 255, 0.07);
 }
 
-.speed-control {
+.speed-control,
+.language-control {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -371,7 +372,8 @@ select:focus-visible,
   font-size: 8px;
 }
 
-.speed-control select {
+.speed-control select,
+.language-control select {
   min-height: 38px;
   padding: 0 26px 0 10px;
   border: 1px solid var(--line);
@@ -1374,11 +1376,13 @@ footer p {
     flex: 1;
   }
 
-  .speed-control {
-    flex: 1 0 100%;
+  .speed-control,
+  .language-control {
+    flex: 1 1 140px;
   }
 
-  .speed-control select {
+  .speed-control select,
+  .language-control select {
     width: 100%;
   }
 
