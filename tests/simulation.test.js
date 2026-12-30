@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CART_TYPES,
+  EXIT_POINT,
   ROUTE,
+  START_POINT,
   TIMING,
   createSimulation,
   getDisplayTask,
@@ -30,6 +32,10 @@ function assertInvariants(state) {
     assert.ok(Number.isFinite(operator.x));
     assert.ok(Number.isFinite(operator.y));
     assert.equal(operator.tasks.filter((task) => task.status === 'done').length, operator.completedTasks);
+    if (operator.status === 'exiting') {
+      assert.equal(operator.targetX, EXIT_POINT.x);
+      assert.ok(operator.targetX < START_POINT.x);
+    }
   }
 }
 
@@ -88,9 +94,12 @@ test('operators starten gespreid en meerdere karkleuren zijn tegelijk zichtbaar'
   assert.ok(state.nextOperatorId > 4);
 });
 
-test('de simulatie blijft oneindig nieuwe karren aanvoeren en rechts afvoeren', () => {
+test('de simulatie blijft oneindig nieuwe karren aanvoeren en links afvoeren', () => {
   const state = createSimulation();
   let sawExit = false;
+
+  assert.ok(EXIT_POINT.x < 0);
+  assert.ok(EXIT_POINT.x < START_POINT.x);
 
   for (let index = 0; index < 3600; index += 1) {
     updateSimulation(state, 0.05);

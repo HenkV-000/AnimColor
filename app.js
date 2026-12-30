@@ -35,7 +35,7 @@ const statusLabels = {
   walking: 'onderweg naar de volgende VLM',
   picking: 'pikt en plaatst het label',
   scanning: 'scant de karpositie',
-  exiting: 'brengt de volle kar naar rechts'
+  exiting: 'brengt de volle kar naar links'
 };
 
 let simulation = createSimulation();
@@ -124,7 +124,6 @@ function updateVlm(vlm) {
   element.classList.toggle('has-task', Boolean(operator && task));
   element.classList.toggle('is-picking', isPicking);
   element.classList.toggle('is-scanning', isPicking && operator?.status === 'scanning');
-  element.style.setProperty('--active-color', operator?.cart.color ?? '#41556a');
   element.querySelector('.vlm-state').textContent = isPicking ? (operator?.status === 'scanning' ? 'SCAN' : 'PICK') : (operator ? 'TAAK' : 'VRIJ');
   const queueBadge = element.querySelector('.queue-badge');
   queueBadge.hidden = vlm.queue.length === 0;

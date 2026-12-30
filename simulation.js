@@ -30,7 +30,7 @@ export const VLM_POSITIONS = Object.freeze([
 ]);
 
 export const START_POINT = Object.freeze({ x: 5, y: 50 });
-export const EXIT_POINT = Object.freeze({ x: 95, y: 50 });
+export const EXIT_POINT = Object.freeze({ x: -8, y: 50 });
 
 export const TIMING = Object.freeze({
   walkSpeed: 13,
@@ -224,7 +224,7 @@ function finishTask(state, operator) {
     operator.status = 'waiting';
   } else {
     beginExit(operator);
-    addEvent(state, `${operator.cart.label} is klaar · volle kar naar rechts`, 'exit', operator.id);
+    addEvent(state, `${operator.cart.label} is klaar · volle kar naar links`, 'exit', operator.id);
   }
 }
 
@@ -275,7 +275,7 @@ function updateOperator(state, operator, dt) {
   if (operator.status === 'exiting' && moveTowards(operator, TIMING.walkSpeed * dt)) {
     operator.status = 'done';
     state.completedCarts += 1;
-    addEvent(state, `${operator.cart.label} is rechts afgevoerd`, 'done', operator.id);
+    addEvent(state, `${operator.cart.label} is links afgevoerd`, 'done', operator.id);
   }
 }
 
