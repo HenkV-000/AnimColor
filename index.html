@@ -3,49 +3,95 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="AnimColor visualiseert de color-cart werkwijze voor Pon Logistics." />
+    <meta name="theme-color" content="#07111f" />
+    <meta name="description" content="Interactieve AnimColor-simulatie van de color-cart werkwijze bij Pon Logistics met acht Modula VLM's." />
     <title>AnimColor | Pon Logistics</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-        background: #07111f;
-        color: #f4f7fb;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        min-height: 100vh;
-        margin: 0;
-        display: grid;
-        place-items: center;
-        background: radial-gradient(circle at top, #17324a, #07111f 65%);
-      }
-
-      main {
-        padding: 3rem;
-        text-align: center;
-      }
-
-      p {
-        color: #9fb3c8;
-      }
-
-      h1 {
-        margin: 0.25rem 0;
-        font-size: clamp(3rem, 8vw, 6rem);
-        letter-spacing: -0.06em;
-      }
-    </style>
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main>
-      <p>PON LOGISTICS</p>
-      <h1>AnimColor</h1>
-      <p>Color + symbol guided picking</p>
-    </main>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="AnimColor">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span><strong>ANIMCOLOR</strong><small>PON LOGISTICS</small></span>
+        </div>
+        <span class="concept-label">CONCEPTVISUALISATIE · COLOR CART</span>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">COLOR + SYMBOL GUIDED PICKING</p>
+            <h1 id="page-title">Een kleur. Een symbool.<br /><span>Een vloeiende pickstroom.</span></h1>
+            <p class="hero-description">Volg hoe operators met hun eigen kar langs acht VLM’s trekken. Smart Monitors sturen, een positiescan bevestigt en elke vrije lift gaat meteen weer verder.</p>
+          </div>
+          <div class="identity-card" aria-label="Kleur en symbool vormen samen de karidentiteit">
+            <span class="identity-orbit orbit-one"></span><span class="identity-orbit orbit-two"></span>
+            <strong>70</strong><span>mogelijke kar-<br />identiteiten</span>
+            <small>7 kleuren × 10 symbolen</small>
+          </div>
+        </section>
+
+        <section class="simulation-card" aria-labelledby="simulation-title">
+          <div class="toolbar">
+            <div class="simulation-heading">
+              <div class="live-badge" id="live-badge"><span></span><strong id="live-label">LIVE SIMULATIE</strong></div>
+              <h2 id="simulation-title">De wandelgang in beweging</h2>
+              <p id="next-spawn">Volgende operator bij 2 bevestigde picks</p>
+            </div>
+            <div class="metrics" aria-label="Live statistieken">
+              <div><strong id="active-count">1</strong><span>operators</span></div>
+              <div><strong id="pick-count">0</strong><span>picks</span></div>
+              <div><strong id="cart-count">0</strong><span>karren klaar</span></div>
+            </div>
+            <div class="controls" aria-label="Animatiebediening">
+              <button class="button button-primary" id="play-button" type="button" aria-label="Animatie pauzeren"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Pauze</span></button>
+              <button class="button button-secondary" id="restart-button" type="button">Herstart</button>
+              <label class="speed-control"><span>Snelheid</span><select id="speed-select"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+            </div>
+          </div>
+
+          <div class="stage-scroll" tabindex="0" role="region" aria-label="Animatie van acht VLM’s en operators. Op kleine schermen horizontaal schuifbaar.">
+            <div class="stage" id="stage">
+              <div class="row-label row-label-top">BOVENRIJ · VLM 01—04</div>
+              <div class="row-label row-label-bottom">ONDERRIJ · VLM 05—08</div>
+              <div class="walkway" aria-hidden="true"><span>CENTRALE WANDELGANG</span></div>
+              <svg class="route-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="route-path" vector-effect="non-scaling-stroke" /></svg>
+              <div class="gate gate-entry" aria-hidden="true"><span>START</span><small>nieuwe kar</small><i>→</i></div>
+              <div class="gate gate-exit" aria-hidden="true"><span>KLAAR</span><small>volle kar</small><i>→</i></div>
+              <div id="vlm-layer"></div>
+              <div id="operator-layer"></div>
+            </div>
+          </div>
+
+          <div class="stage-caption">
+            <div><span class="caption-label">VASTE ROUTE</span><strong>01 → 02 → 03 → 04 → 08 → 07 → 06 → 05</strong></div>
+            <p>Een operator stopt alleen bij VLM’s met een pick voor zijn kar. Nieuwe operators starten links zodra er twee picks zijn bevestigd.</p>
+          </div>
+        </section>
+
+        <section class="process-grid" aria-label="De werking in drie stappen">
+          <article><span class="step-number">01</span><div><h3>Start links met een eigen identiteit</h3><p>Kleur én symbool maken de kar herkenbaar. De orders worden geactiveerd en de eerste monitors lichten op.</p></div></article>
+          <article><span class="step-number">02</span><div><h3>De Smart Monitor stuurt</h3><p>Alleen een vrije VLM met een pick toont de kar. Taken voor bezette liften wachten en verschijnen automatisch zodra die vrij komt.</p></div></article>
+          <article><span class="step-number">03</span><div><h3>Picken, scannen en doorgaan</h3><p>De operator pickt, plaatst het label en scant de karpositie. De VLM wordt vrijgegeven; na de laatste pick vertrekt de volle kar rechts.</p></div></article>
+        </section>
+
+        <section class="live-grid">
+          <div class="legend-panel">
+            <p class="eyebrow">KARKLEUREN IN DEZE DEMO</p>
+            <h2>Van veraf herkenbaar.<br />Op detail uniek.</h2>
+            <ul id="legend-list" class="legend-list"></ul>
+            <p class="legend-note">De kleur valt van veraf op. Het symbool onderscheidt karren met dezelfde kleur.</p>
+          </div>
+          <div class="event-panel">
+            <div class="event-heading"><div><p class="eyebrow">LIVE PROCES</p><h2>Wat er nu gebeurt</h2></div><span class="event-pulse" aria-hidden="true"></span></div>
+            <ol id="event-list" class="event-list" aria-live="polite" aria-relevant="additions"></ol>
+          </div>
+        </section>
+      </main>
+
+      <footer><span>ANIMCOLOR · PON LOGISTICS</span><p>Interactieve demo van outbound picking op basis van de gedeelde Color Cart-werkwijze.</p></footer>
+    </div>
+    <script type="module" src="app.js"></script>
   </body>
 </html>
