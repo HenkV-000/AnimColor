@@ -37,11 +37,11 @@
             <div class="simulation-heading">
               <div class="live-badge" id="live-badge"><span></span><strong id="live-label" data-i18n="liveSimulation">LIVE SIMULATION</strong></div>
               <h2 id="simulation-title" data-i18n="simulationTitle">The walkway in motion</h2>
-              <p id="next-spawn">Next operator at 2 confirmed picks</p>
+              <p id="next-spawn">Next operator at 2 confirmed tasks</p>
             </div>
             <div class="metrics" data-i18n-aria-label="metricsAria" aria-label="Live statistics">
               <div><strong id="active-count">1</strong><span data-i18n="metricOperators">operators</span></div>
-              <div><strong id="pick-count">0</strong><span data-i18n="metricPicks">picks</span></div>
+              <div><strong id="pick-count">0</strong><span data-i18n="metricTasks">tasks</span></div>
               <div><strong id="cart-count">0</strong><span data-i18n="metricCartsDone">carts completed</span></div>
             </div>
             <div class="controls" data-i18n-aria-label="controlsAria" aria-label="Animation controls">
@@ -59,22 +59,23 @@
               <div class="walkway" aria-hidden="true"><span data-i18n="walkway">CENTRAL WALKWAY</span></div>
               <svg class="route-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="route-path" vector-effect="non-scaling-stroke" /></svg>
               <div class="gate gate-entry" aria-hidden="true"><span data-i18n="gateStart">START</span><small data-i18n="gateNewCart">new cart</small><i>→</i></div>
-              <div class="gate gate-exit" aria-hidden="true"><span data-i18n="gateDone">DONE</span><small data-i18n="gateFullCart">full cart</small><i>←</i></div>
+              <div class="gate gate-exit" aria-hidden="true"><span data-i18n="gateDone">DONE</span><small data-i18n="gateCart">cart</small><i>←</i></div>
               <div id="vlm-layer"></div>
               <div id="operator-layer"></div>
+              <div id="article-layer"></div>
             </div>
           </div>
 
           <div class="stage-caption">
             <div><span class="caption-label" data-i18n="fixedRoute">FIXED ROUTE</span><strong>01 → 02 → 03 → 04 → 08 → 07 → 06 → 05</strong></div>
-            <p data-i18n="stageCaption">An operator stops only at VLMs with a pick for their cart. New operators start on the left after two picks have been confirmed.</p>
+            <p data-i18n="stageCaption">An operator stops only at VLMs with a task for their cart. New operators start on the left after two tasks have been confirmed.</p>
           </div>
         </section>
 
         <section class="process-grid" data-i18n-aria-label="processAria" aria-label="How it works in three steps">
           <article><span class="step-number">01</span><div><h3 data-i18n="step1Title">Start on the left with a unique identity</h3><p data-i18n="step1Text">Color and symbol make the cart recognizable. Orders are activated and the first monitors light up.</p></div></article>
-          <article><span class="step-number">02</span><div><h3 data-i18n="step2Title">The Smart Monitor provides guidance</h3><p data-i18n="step2Text">Only a free VLM with a pick displays the cart. Tasks for busy lifts wait and appear automatically as soon as the lift becomes free.</p></div></article>
-          <article><span class="step-number">03</span><div><h3 data-i18n="step3Title">Pick, scan and continue</h3><p data-i18n="step3Text">The operator picks, applies the label and scans the cart position. The VLM is released; after the final pick, the full cart exits left.</p></div></article>
+          <article><span class="step-number">02</span><div><h3 data-i18n="step2Title">The Smart Monitor provides guidance</h3><p data-i18n="step2Text">Only a free VLM with a task displays the cart. Tasks for busy lifts wait and appear automatically as soon as the lift becomes free.</p></div></article>
+          <article><span class="step-number">03</span><div><h3 data-i18n="step3Title">Complete, confirm and continue</h3><p data-i18n="step3Text">The operator completes and confirms the task. The VLM is released; pick carts fill up and putaway carts empty before exiting left.</p></div></article>
         </section>
 
         <section class="live-grid">
@@ -91,7 +92,7 @@
         </section>
       </main>
 
-      <footer><span>ANIMCOLOR · COLOR CART</span><p data-i18n="footerText">Interactive demo of outbound picking based on the shared Color Cart method.</p></footer>
+      <footer><span>ANIMCOLOR · COLOR CART</span><p data-i18n="footerText">Interactive demo of picking and putaway based on the shared Color Cart method.</p></footer>
     </div>
     <script type="module" src="app.js"></script>
   </body>

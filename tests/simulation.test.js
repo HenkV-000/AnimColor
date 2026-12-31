@@ -32,6 +32,8 @@ function assertInvariants(state) {
     assert.ok(Number.isFinite(operator.x));
     assert.ok(Number.isFinite(operator.y));
     assert.equal(operator.tasks.filter((task) => task.status === 'done').length, operator.completedTasks);
+    const expectedLoad = operator.cart.mode === 'putaway' ? operator.tasks.length - operator.completedTasks : operator.completedTasks;
+    assert.equal(operator.load, expectedLoad);
     if (operator.status === 'exiting') {
       assert.equal(operator.targetX, EXIT_POINT.x);
       assert.ok(operator.targetX < START_POINT.x);
@@ -77,7 +79,7 @@ test('een bezette VLM houdt de taak van een volgende kar tegen tot bevestiging',
   assertInvariants(state);
 });
 
-test('operators starten gespreid en meerdere karkleuren zijn tegelijk zichtbaar', () => {
+test('operators starten gespreid en vijf karkleuren zijn tegelijk zichtbaar', () => {
   const state = createSimulation();
   let maximumOperators = 0;
   let maximumColors = 0;
@@ -89,9 +91,40 @@ test('operators starten gespreid en meerdere karkleuren zijn tegelijk zichtbaar'
     assertInvariants(state);
   }
 
-  assert.ok(maximumOperators >= 3);
-  assert.ok(maximumColors >= 3);
-  assert.ok(state.nextOperatorId > 4);
+  assert.ok(maximumOperators >= 5);
+  assert.ok(maximumColors >= 5);
+  assert.ok(state.nextOperatorId > 5);
+});
+
+test('de vijfde putawaykar start volgeladen en wordt per taak leger', () => {
+  const state = createSimulation();
+  let sawPutaway = false;
+  let sawFullPutaway = false;
+  let sawEmptyPutawayExit = false;
+  let sawPutawayEvent = false;
+
+  assert.equal(CART_TYPES.length, 5);
+  assert.equal(CART_TYPES.filter((cart) => cart.mode === 'pick').length, 4);
+  assert.equal(CART_TYPES.filter((cart) => cart.mode === 'putaway').length, 1);
+
+  for (let index = 0; index < 4000; index += 1) {
+    updateSimulation(state, 0.05);
+    for (const operator of state.operators) {
+      if (operator.cart.mode !== 'putaway') {
+        continue;
+      }
+      sawPutaway = true;
+      sawFullPutaway ||= operator.completedTasks === 0 && operator.load === operator.tasks.length;
+      sawEmptyPutawayExit ||= operator.status === 'exiting' && operator.load === 0;
+    }
+    sawPutawayEvent ||= state.events.some((event) => event.messageKey === 'putawayPick');
+    assertInvariants(state);
+  }
+
+  assert.ok(sawPutaway);
+  assert.ok(sawFullPutaway);
+  assert.ok(sawEmptyPutawayExit);
+  assert.ok(sawPutawayEvent);
 });
 
 test('de simulatie blijft oneindig nieuwe karren aanvoeren en links afvoeren', () => {

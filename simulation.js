@@ -1,10 +1,11 @@
 export const ROUTE = Object.freeze([0, 1, 2, 3, 7, 6, 5, 4]);
 
 export const CART_TYPES = Object.freeze([
-  Object.freeze({ id: 'blue-circle', symbol: 'circle', color: '#38bdf8', soft: '#0c4a6e' }),
-  Object.freeze({ id: 'orange-triangle', symbol: 'triangle', color: '#fb923c', soft: '#7c2d12' }),
-  Object.freeze({ id: 'green-square', symbol: 'square', color: '#34d399', soft: '#064e3b' }),
-  Object.freeze({ id: 'purple-diamond', symbol: 'diamond', color: '#c084fc', soft: '#581c87' })
+  Object.freeze({ id: 'blue-circle', mode: 'pick', symbol: 'circle', color: '#38bdf8', soft: '#0c4a6e' }),
+  Object.freeze({ id: 'orange-triangle', mode: 'pick', symbol: 'triangle', color: '#fb923c', soft: '#7c2d12' }),
+  Object.freeze({ id: 'green-square', mode: 'pick', symbol: 'square', color: '#34d399', soft: '#064e3b' }),
+  Object.freeze({ id: 'purple-diamond', mode: 'pick', symbol: 'diamond', color: '#c084fc', soft: '#581c87' }),
+  Object.freeze({ id: 'red-hexagon', mode: 'putaway', symbol: 'hexagon', color: '#f87171', soft: '#7f1d1d' })
 ]);
 
 export const SERVICE_POINTS = Object.freeze([
@@ -37,7 +38,7 @@ export const TIMING = Object.freeze({
   pickDuration: 2.1,
   scanDuration: 0.65,
   spawnGap: 1.1,
-  maxOperators: 4,
+  maxOperators: 5,
   picksBetweenStarts: 2
 });
 
@@ -71,7 +72,7 @@ function addEvent(state, messageKey, params, type, operatorId = null, vlmId = nu
 }
 
 function getLaneOffset(operatorId) {
-  return ((operatorId % 3) - 1) * 2.4;
+  return ((operatorId % 5) - 2) * 1.8;
 }
 
 function getCurrentTask(operator) {
@@ -140,6 +141,7 @@ export function spawnOperator(state) {
     tasks,
     currentTaskIndex: 0,
     completedTasks: 0,
+    load: cart.mode === 'putaway' ? tasks.length : 0,
     status: 'waiting',
     x: START_POINT.x,
     y: START_POINT.y + laneOffset,
@@ -157,7 +159,7 @@ export function spawnOperator(state) {
   for (const task of tasks) {
     reserveTask(state, operator, task);
   }
-  addEvent(state, 'start', { cartId: cart.id, count: tasks.length }, 'start', operator.id);
+  addEvent(state, cart.mode === 'putaway' ? 'putawayStart' : 'start', { cartId: cart.id, count: tasks.length }, 'start', operator.id);
   return operator;
 }
 
@@ -214,9 +216,10 @@ function finishTask(state, operator) {
 
   task.status = 'done';
   operator.completedTasks += 1;
+  operator.load += operator.cart.mode === 'putaway' ? -1 : 1;
   operator.currentTaskIndex += 1;
   state.completedPicks += 1;
-  addEvent(state, 'confirm', { cartId: operator.cart.id, vlmId: task.vlmId }, 'confirm', operator.id, task.vlmId);
+  addEvent(state, operator.cart.mode === 'putaway' ? 'putawayConfirm' : 'confirm', { cartId: operator.cart.id, vlmId: task.vlmId }, 'confirm', operator.id, task.vlmId);
   releaseVlm(state, task.vlmId);
   operator.pickTimer = 0;
   operator.scanTimer = 0;
@@ -225,7 +228,7 @@ function finishTask(state, operator) {
     operator.status = 'waiting';
   } else {
     beginExit(operator);
-    addEvent(state, 'exit', { cartId: operator.cart.id }, 'exit', operator.id);
+    addEvent(state, operator.cart.mode === 'putaway' ? 'putawayExit' : 'exit', { cartId: operator.cart.id }, 'exit', operator.id);
   }
 }
 
@@ -251,7 +254,7 @@ function updateOperator(state, operator, dt) {
       operator.status = 'picking';
       operator.pickTimer = 0;
       state.vlms[task.vlmId].pickingOperatorId = operator.id;
-      addEvent(state, 'pick', { cartId: operator.cart.id, vlmId: task.vlmId }, 'pick', operator.id, task.vlmId);
+      addEvent(state, operator.cart.mode === 'putaway' ? 'putawayPick' : 'pick', { cartId: operator.cart.id, vlmId: task.vlmId }, 'pick', operator.id, task.vlmId);
     }
     return;
   }

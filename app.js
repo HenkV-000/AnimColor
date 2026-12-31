@@ -1,3 +1,4 @@
+import { getArticleMotion } from './article.js';
 import { DEFAULT_LANGUAGE, formatTemplate, translations } from './i18n.js';
 import {
   CART_TYPES,
@@ -16,6 +17,7 @@ import {
 const elements = {
   vlmLayer: document.querySelector('#vlm-layer'),
   operatorLayer: document.querySelector('#operator-layer'),
+  articleLayer: document.querySelector('#article-layer'),
   routePath: document.querySelector('#route-path'),
   activeCount: document.querySelector('#active-count'),
   pickCount: document.querySelector('#pick-count'),
@@ -40,6 +42,7 @@ let previousFrame = performance.now();
 let lastEventSequence = -1;
 const vlmElements = new Map();
 const operatorElements = new Map();
+const articleElements = new Map();
 
 function staticText(key, values = {}) {
   return formatTemplate(translations[currentLanguage].static[key], values);
@@ -64,7 +67,8 @@ function symbolSvg(symbol) {
     circle: '<circle cx="12" cy="12" r="7" fill="currentColor" />',
     triangle: '<path d="M12 4 21 20H3Z" fill="currentColor" />',
     square: '<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />',
-    diamond: '<path d="m12 3 9 9-9 9-9-9Z" fill="currentColor" />'
+    diamond: '<path d="m12 3 9 9-9 9-9-9Z" fill="currentColor" />',
+    hexagon: '<path d="m12 2 8.7 5v10L12 22l-8.7-5V7Z" fill="currentColor" />'
   };
   return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${shapes[symbol]}</svg>`;
 }
@@ -86,7 +90,7 @@ function buildLegend() {
     const item = document.createElement('li');
     const translatedCart = cartText(cart.id);
     item.style.setProperty('--cart-color', cart.color);
-    item.innerHTML = `<span class="legend-symbol">${symbolSvg(cart.symbol)}</span><span><strong>${translatedCart.shortLabel}</strong><small>${translatedCart.symbolLabel}</small></span>`;
+    item.innerHTML = `<span class="legend-symbol">${symbolSvg(cart.symbol)}</span><span><strong>${translatedCart.shortLabel}</strong><small>${translatedCart.symbolLabel} · ${staticText(cart.mode === 'putaway' ? 'modePutaway' : 'modePick')}</small></span>`;
     return item;
   });
   elements.legendList.replaceChildren(...items);
@@ -125,7 +129,7 @@ function updateVlm(vlm) {
       monitor.style.setProperty('--monitor-color', operator.cart.color);
       content.innerHTML = `
         <div class="monitor-task">
-          <div class="monitor-cart"><span class="monitor-symbol">${symbolSvg(operator.cart.symbol)}</span><span><strong>${translatedCart.shortLabel}</strong><small>${translatedCart.symbolLabel}</small></span></div>
+          <div class="monitor-cart"><span class="monitor-symbol">${symbolSvg(operator.cart.symbol)}</span><span><strong>${translatedCart.shortLabel}</strong><small>${translatedCart.symbolLabel} · ${staticText(operator.cart.mode === 'putaway' ? 'modePutaway' : 'modePick')}</small></span></div>
           <div class="monitor-pick"><span>${staticText('monitorQty')} <strong>${task.quantity}</strong></span><span>${staticText('monitorPos')} <strong>${task.position}</strong></span></div>
         </div>
       `;
@@ -153,7 +157,7 @@ function createOperatorElement(operator) {
   element.style.setProperty('--cart-color', operator.cart.color);
   element.style.setProperty('--cart-soft', operator.cart.soft);
   element.innerHTML = `
-    <div class="operator-label"><strong>${operator.name}</strong><span class="operator-symbol">${symbolSvg(operator.cart.symbol)}</span><span class="operator-count">0/${operator.tasks.length}</span></div>
+    <div class="operator-label"><strong>${operator.name}</strong><span class="operator-symbol">${symbolSvg(operator.cart.symbol)}</span><span class="operator-count">${operator.load}/${operator.tasks.length}</span></div>
     <div class="operator-cart" aria-hidden="true">
       <div class="cart-load">${Array.from({ length: 5 }, () => '<span class="cart-box"></span>').join('')}</div>
       <div class="cart-frame"><span class="cart-symbol">${symbolSvg(operator.cart.symbol)}</span><i></i><i></i><i></i></div>
@@ -164,6 +168,16 @@ function createOperatorElement(operator) {
   return element;
 }
 
+function operatorStatusKey(operator) {
+  if (operator.cart.mode === 'putaway' && operator.status === 'picking') {
+    return 'putawayPicking';
+  }
+  if (operator.cart.mode === 'putaway' && operator.status === 'scanning') {
+    return 'putawayScanning';
+  }
+  return operator.status;
+}
+
 function updateOperator(operator) {
   const element = operatorElements.get(operator.id) ?? createOperatorElement(operator);
   element.style.left = `${operator.x}%`;
@@ -172,14 +186,15 @@ function updateOperator(operator) {
   const label = staticText('operatorAria', {
     name: operator.name,
     cart: cartText(operator.cart.id).label,
-    status: translations[currentLanguage].status[operator.status]
+    status: translations[currentLanguage].status[operatorStatusKey(operator)]
   });
   element.title = label;
   element.setAttribute('role', 'img');
   element.setAttribute('aria-label', label);
-  element.querySelector('.operator-count').textContent = `${operator.completedTasks}/${operator.tasks.length}`;
+  const progress = operator.cart.mode === 'putaway' ? operator.load : operator.completedTasks;
+  element.querySelector('.operator-count').textContent = `${progress}/${operator.tasks.length}`;
   element.querySelectorAll('.cart-box').forEach((box, index) => {
-    box.classList.toggle('is-filled', index < operator.completedTasks);
+    box.classList.toggle('is-filled', index < operator.load);
   });
   if (element.parentNode !== elements.operatorLayer) {
     elements.operatorLayer.append(element);
@@ -196,6 +211,37 @@ function renderOperators() {
   }
   for (const operator of simulation.operators) {
     updateOperator(operator);
+  }
+}
+
+function renderArticles() {
+  const activeIds = new Set();
+  for (const operator of simulation.operators) {
+    const motion = getArticleMotion(operator, operator.tasks[operator.currentTaskIndex]);
+    if (!motion) {
+      continue;
+    }
+    activeIds.add(operator.id);
+    let element = articleElements.get(operator.id);
+    if (!element) {
+      element = document.createElement('div');
+      element.className = 'flight-article';
+      element.setAttribute('aria-hidden', 'true');
+      articleElements.set(operator.id, element);
+      elements.articleLayer.append(element);
+    }
+    element.style.setProperty('--article-color', motion.color);
+    element.style.left = `${motion.x}%`;
+    element.style.top = `${motion.y}%`;
+    element.style.opacity = String(motion.opacity);
+    element.style.transform = `translate(-50%, -50%) rotate(${motion.rotation}deg)`;
+    element.classList.toggle('is-putaway', motion.mode === 'putaway');
+  }
+  for (const [id, element] of articleElements) {
+    if (!activeIds.has(id)) {
+      element.remove();
+      articleElements.delete(id);
+    }
   }
 }
 
@@ -227,6 +273,7 @@ function render() {
   elements.nextSpawn.textContent = staticText(nextSpawnKey, { count: simulation.nextSpawnAtPick });
   simulation.vlms.forEach(updateVlm);
   renderOperators();
+  renderArticles();
   renderEvents();
 }
 
@@ -272,7 +319,9 @@ function applyLanguage() {
 function restart() {
   simulation = createSimulation();
   operatorElements.clear();
+  articleElements.clear();
   elements.operatorLayer.replaceChildren();
+  elements.articleLayer.replaceChildren();
   lastEventSequence = -1;
   previousFrame = performance.now();
   render();
