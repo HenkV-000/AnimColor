@@ -763,8 +763,8 @@ select:focus-visible,
 
 .operator {
   position: absolute;
-  width: 76px;
-  height: 60px;
+  width: 68px;
+  height: 56px;
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 7px 6px rgba(0, 0, 0, 0.38));
   will-change: left, top;
@@ -803,106 +803,22 @@ select:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
-.operator-figure {
-  position: absolute;
-  bottom: 7px;
-  left: 1px;
-  width: 28px;
-  height: 43px;
-}
-
-.operator-head {
-  position: absolute;
-  top: 0;
-  left: 8px;
-  width: 11px;
-  height: 11px;
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  border-radius: 50%;
-  background: #e7b98e;
-}
-
-.operator-head::before {
-  position: absolute;
-  top: -4px;
-  left: -3px;
-  width: 13px;
-  height: 5px;
-  border-radius: 6px 6px 2px 2px;
-  background: #fbbf24;
-  content: "";
-}
-
-.operator-body {
-  position: absolute;
-  top: 12px;
-  left: 5px;
-  width: 18px;
-  height: 19px;
-  border-radius: 5px 5px 3px 3px;
-  background: linear-gradient(90deg, #dbeafe 0 35%, #5eead4 35% 65%, #dbeafe 65%);
-}
-
-.operator-arm {
-  position: absolute;
-  top: 14px;
-  right: 0;
-  width: 6px;
-  height: 18px;
-  transform-origin: top center;
-  border-radius: 4px;
-  background: #dbeafe;
-}
-
-.operator-leg {
-  position: absolute;
-  bottom: 0;
-  width: 6px;
-  height: 13px;
-  transform-origin: top center;
-  border-radius: 3px;
-  background: #94a3b8;
-}
-
-.leg-one {
-  left: 6px;
-}
-
-.leg-two {
-  right: 6px;
-}
-
-.operator[data-status="picking"] .operator-arm,
-.operator[data-status="scanning"] .operator-arm {
-  animation: armMove 500ms infinite alternate;
-}
-
-.operator[data-status="walking"] .leg-one,
-.operator[data-status="exiting"] .leg-one {
-  animation: stepOne 450ms infinite alternate;
-}
-
-.operator[data-status="walking"] .leg-two,
-.operator[data-status="exiting"] .leg-two {
-  animation: stepTwo 450ms infinite alternate;
-}
-
 .operator-cart {
   position: absolute;
-  right: 0;
+  right: 2px;
   bottom: 4px;
-  width: 46px;
-  height: 37px;
+  width: 64px;
+  height: 48px;
 }
 
 .cart-frame {
   position: absolute;
-  inset: 9px 0 5px;
+  inset: 12px 0 7px;
   border: 2px solid var(--cart-color);
   border-top-width: 1px;
   border-radius: 2px 2px 6px 6px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--cart-color) 15%, #0b1726), #0b1726 70%);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--cart-color) 22%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cart-color) 22%, #0b1726), #0b1726 70%);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cart-color) 28%, transparent);
 }
 
 .cart-frame i {
@@ -928,10 +844,10 @@ select:focus-visible,
 .cart-symbol {
   position: absolute;
   z-index: 3;
-  top: 5px;
-  right: 3px;
-  width: 15px;
-  height: 15px;
+  top: 6px;
+  right: 4px;
+  width: 19px;
+  height: 19px;
   padding: 2px;
   border-radius: 50%;
   background: #07111f;
@@ -942,9 +858,9 @@ select:focus-visible,
   position: absolute;
   z-index: 2;
   top: 0;
-  right: 4px;
-  left: 4px;
-  height: 18px;
+  right: 5px;
+  left: 5px;
+  height: 24px;
   display: flex;
   align-items: end;
   justify-content: center;
@@ -952,8 +868,8 @@ select:focus-visible,
 }
 
 .cart-box {
-  width: 7px;
-  height: 9px;
+  width: 8px;
+  height: 12px;
   border: 1px solid color-mix(in srgb, var(--cart-color) 35%, transparent);
   border-radius: 2px;
   opacity: 0.22;
@@ -962,11 +878,11 @@ select:focus-visible,
 
 .cart-box:nth-child(2),
 .cart-box:nth-child(4) {
-  height: 13px;
+  height: 16px;
 }
 
 .cart-box:nth-child(3) {
-  height: 16px;
+  height: 20px;
 }
 
 .cart-box.is-filled {
@@ -977,16 +893,16 @@ select:focus-visible,
 
 .cart-wheels {
   position: absolute;
-  right: 6px;
+  right: 8px;
   bottom: 0;
-  left: 6px;
+  left: 8px;
   display: flex;
   justify-content: space-between;
 }
 
 .cart-wheels span {
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
   border: 2px solid #64748b;
   border-radius: 50%;
   background: #020617;
@@ -1246,33 +1162,6 @@ footer p {
   }
   to {
     filter: brightness(1.45);
-  }
-}
-
-@keyframes armMove {
-  from {
-    transform: rotate(-18deg);
-  }
-  to {
-    transform: rotate(38deg);
-  }
-}
-
-@keyframes stepOne {
-  from {
-    transform: rotate(16deg);
-  }
-  to {
-    transform: rotate(-16deg);
-  }
-}
-
-@keyframes stepTwo {
-  from {
-    transform: rotate(-16deg);
-  }
-  to {
-    transform: rotate(16deg);
   }
 }
 

@@ -7,6 +7,7 @@ AnimColor is een zelfstandige webanimatie van de color-cart werkwijze. De pagina
 - Vier VLM's staan boven en vier onder een centrale wandelgang.
 - Het Smart Monitor-scherm staat boven de werkopening voor de lades. Alleen het scherm krijgt de karkleur, met contrasterende tekst.
 - Vier karidentiteiten gebruiken telkens een andere kleur en symbool.
+- Alleen de vergrote karren zijn zichtbaar; operatorsfiguren zijn uit de animatie verwijderd.
 - Operators starten links; na elke twee bevestigde picks kan een volgende operator starten.
 - Alleen vrije VLM's met een pick voor een kar tonen die kar op de Smart Monitor.
 - Taken voor bezette VLM's wachten en verschijnen automatisch na de positiescan.

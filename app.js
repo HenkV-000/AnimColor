@@ -154,7 +154,6 @@ function createOperatorElement(operator) {
   element.style.setProperty('--cart-soft', operator.cart.soft);
   element.innerHTML = `
     <div class="operator-label"><strong>${operator.name}</strong><span class="operator-symbol">${symbolSvg(operator.cart.symbol)}</span><span class="operator-count">0/${operator.tasks.length}</span></div>
-    <div class="operator-figure" aria-hidden="true"><span class="operator-head"></span><span class="operator-body"></span><span class="operator-arm"></span><span class="operator-leg leg-one"></span><span class="operator-leg leg-two"></span></div>
     <div class="operator-cart" aria-hidden="true">
       <div class="cart-load">${Array.from({ length: 5 }, () => '<span class="cart-box"></span>').join('')}</div>
       <div class="cart-frame"><span class="cart-symbol">${symbolSvg(operator.cart.symbol)}</span><i></i><i></i><i></i></div>
