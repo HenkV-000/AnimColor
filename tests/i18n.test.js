@@ -60,10 +60,13 @@ test('statussen, karren en gebeurtenissen hebben volledige vertalingen', () => {
 
 test('simulatiegebeurtenissen zijn taalneutraal en vertaalbaar', () => {
   const state = createSimulation();
-  for (let index = 0; index < 400; index += 1) {
+  let sawPutawayEvent = false;
+  for (let index = 0; index < 2000; index += 1) {
     updateSimulation(state, 0.05);
+    sawPutawayEvent ||= state.events.some((event) => event.messageKey.startsWith('putaway'));
   }
 
+  assert.ok(sawPutawayEvent);
   assert.ok(state.events.length > 0);
   for (const event of state.events) {
     assert.ok(reference.events[event.messageKey]);

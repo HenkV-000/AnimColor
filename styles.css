@@ -521,7 +521,8 @@ select:focus-visible,
 }
 
 #vlm-layer,
-#operator-layer {
+#operator-layer,
+#article-layer {
   position: absolute;
   inset: 0;
 }
@@ -532,6 +533,11 @@ select:focus-visible,
 
 #operator-layer {
   z-index: 6;
+  pointer-events: none;
+}
+
+#article-layer {
+  z-index: 7;
   pointer-events: none;
 }
 
@@ -912,6 +918,42 @@ select:focus-visible,
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--cart-color) 45%, transparent)) drop-shadow(0 7px 6px rgba(0, 0, 0, 0.38));
 }
 
+.flight-article {
+  --article-color: #ffffff;
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 4px;
+  background: var(--article-color);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--article-color) 55%, transparent), 0 4px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  will-change: left, top, transform, opacity;
+}
+
+.flight-article::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.55);
+  content: "";
+}
+
+.flight-article::after {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(7, 17, 31, 0.28);
+  border-radius: 2px;
+  content: "";
+}
+
+.flight-article.is-putaway {
+  border-style: dashed;
+}
+
 .stage-caption {
   display: flex;
   align-items: center;
@@ -1025,6 +1067,10 @@ select:focus-visible,
   border: 1px solid var(--line);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.025);
+}
+
+.legend-list li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .legend-symbol {
